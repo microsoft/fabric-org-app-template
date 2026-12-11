@@ -104,7 +104,7 @@ Apply these rules **in order**, **preserving source order** at every level. Use 
 | `elementType: "section"` (nested inside `.elements`) | `{ kind: "section", elementId, displayName, items }` | Same recursion. |
 | `elementType: "item"` + `itemType: "report"` | `{ kind: "report", elementId, itemId, displayName }` | Power BI PBIX report → `/report/:itemId`. |
 | `elementType: "item"` + `itemType: "rdlreport"` | `{ kind: "rdlreport", elementId, itemId, displayName }` | Paginated report → `/rdl/:itemId`. |
-| `elementType: "link"` + `linkType: "embedded"` | `{ kind: "linkEmbed", elementId, url, displayName }` | Iframe at `/embed/:elementId`. URL passed verbatim. |
+| `elementType: "link"` + `linkType: "embedded"` | `{ kind: "linkEmbed", elementId, url, displayName }` | Sandboxed iframe at `/embed/:elementId`. URL passed verbatim in the manifest; at render time only `https:` URLs on `app.powerbi.com` / `msit.powerbi.com` are embedded (`getSafeEmbedLinkUrl` in `src/lib/fabricUrls.ts`). |
 | `elementType: "link"` + `linkType: "newtab"` | `{ kind: "linkNewtab", elementId, url, displayName }` | Sidebar `<a target="_blank">`, no in-app route. |
 | `elementType: "item"` + `itemType: "KustoDashboard"` | **DROP** | No rendering path in this template. |
 | `elementType: "item"` + `itemType: "dataset"` | **DROP** | Datasets are consumed by reports, never user-facing. |
@@ -186,4 +186,4 @@ Hand off `theme` to the **org-app-theming** skill — it patches `src/global.css
 | Element has no `displayName` | Fall back to the artifact type label plus the last 4 chars of `elementId` / `itemId`. For content pages, fall back to `header.title` if root `displayName` is missing. |
 | Duplicate `elementId` values | Should never happen; if it does, keep the first and warn. |
 | Multiple top-level `overview` elements | All supported — emit one `contentPage` entry per element, in source order. Each is reachable at `/page/:elementId`. |
-| `linkEmbed` URL points at a different host | Pass it verbatim. Authentication against the embedded host is the user's responsibility (matches the portal). |
+| `linkEmbed` URL points at a different host | Pass it verbatim. The app embeds it only if it is `https:` on an allowed Power BI host (`app.powerbi.com`, `msit.powerbi.com`); otherwise the page shows "This link can't be embedded". Authentication against the embedded host is the user's responsibility (matches the portal). |
