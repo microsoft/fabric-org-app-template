@@ -133,10 +133,10 @@ export interface OrgAppRdlReportItem {
 }
 
 /**
- * Embedded link — opens the prebaked `url` inside an iframe at
- * `/embed/:elementId`. The URL may point at a different Fabric/Power BI
- * host than the deployed app; users may need to sign in to that host
- * separately if SSO isn't seeded.
+ * Embedded link — opens the prebaked `url` inside a sandboxed iframe at
+ * `/embed/:elementId`. Only `https:` URLs on an allowed Power BI host are
+ * embedded (see `getSafeEmbedLinkUrl`); users may need to sign in to that
+ * host separately if SSO isn't seeded.
  */
 export interface OrgAppLinkEmbedItem {
     kind: "linkEmbed";

@@ -23,6 +23,40 @@ export function getFabricOrigin(): string {
     return raw.replace(/\/+$/, "");
 }
 
+/**
+ * Hosts allowed as the iframe `src` for `linkEmbed` nav items. Subset of
+ * the Power BI embed SDK allowlist (PowerBIClients
+ * `trident/libs/embed/src/lib/embed-url.ts`).
+ */
+const ALLOWED_EMBED_HOSTS: ReadonlySet<string> = new Set([
+    "app.powerbi.com",
+    "msit.powerbi.com",
+]);
+
+/**
+ * Validate an author-supplied `linkEmbed` URL before it is used as an
+ * iframe `src`. Returns the normalized URL when it is `https:` on an
+ * allowed Power BI host (no credentials, no custom port), otherwise
+ * `undefined`. Rejects `javascript:`/`data:` URLs, lookalike hosts and
+ * relative URLs.
+ */
+export function getSafeEmbedLinkUrl(raw: string | undefined): string | undefined {
+    if (typeof raw !== "string") return undefined;
+
+    let url: URL;
+    try {
+        url = new URL(raw.trim());
+    } catch {
+        return undefined;
+    }
+
+    if (url.protocol !== "https:" || url.username || url.password || url.port) return undefined;
+    // URL.hostname is already lowercased by the parser.
+    if (!ALLOWED_EMBED_HOSTS.has(url.hostname)) return undefined;
+
+    return url.toString();
+}
+
 /** Build the secure-embed URL for a single Power BI report. */
 export function getReportEmbedUrl(args: {
     reportItemId: string;
